@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبات MEP بالعربي — ميكانيك وكهرباء</title>
+<meta name="description" content="حاسبات هندسية سريعة بالعربي لمهندسي MEP: تحويل وحدات، تدفق هواء ومقاسات دكت، مضخات ومراوح، تيار الحمل، هبوط الجهد ومقطع الكابل التقريبي، وقدرة المولد والمحول.">
+<style>
+  :root{
+    --navy:#0f2a43; --navy2:#163a5c; --teal:#0e7c7b; --teal-dark:#0a5f5e;
+    --bg:#f4f7f9; --card:#ffffff; --ink:#1c2b38; --muted:#5b6b78;
+    --line:#dde6ec; --result-bg:#eef6f6; --warn-bg:#fdf3e3; --warn-line:#e8c98a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", Tahoma, "Noto Kufi Arabic", "Noto Sans Arabic", Arial, sans-serif;
+    line-height:1.7; font-size:16px;
+  }
+  header{
+    background:linear-gradient(135deg, var(--navy), var(--navy2) 60%, var(--teal-dark));
+    color:#fff; padding:2.2rem 1rem 1.8rem; text-align:center;
+  }
+  header h1{margin:0 0 .4rem; font-size:1.9rem; line-height:1.35}
+  header p{margin:0 auto; max-width:44rem; color:#cfe0ec; font-size:1rem}
+  nav{
+    position:sticky; top:0; z-index:10; background:rgba(255,255,255,.96);
+    border-bottom:1px solid var(--line); padding:.55rem .8rem;
+    display:flex; flex-wrap:wrap; gap:.45rem; justify-content:center;
+  }
+  nav a{
+    color:var(--navy); text-decoration:none; font-size:.86rem; font-weight:600;
+    border:1px solid var(--line); border-radius:999px; padding:.18rem .75rem; background:#fff;
+  }
+  nav a:hover{border-color:var(--teal); color:var(--teal-dark)}
+  main{max-width:1080px; margin:0 auto; padding:1.4rem 1rem 2.5rem}
+  .section-title{font-size:1.35rem; color:var(--navy); margin:1.8rem 0 .9rem; border-inline-start:5px solid var(--teal); padding-inline-start:.6rem}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.1rem}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:1.15rem 1.2rem 1.25rem; box-shadow:0 1px 4px rgba(15,42,67,.06);
+    scroll-margin-top:4.2rem;
+  }
+  .card h3{margin:0 0 .2rem; font-size:1.12rem; color:var(--navy)}
+  .card .formula{
+    direction:ltr; text-align:left; font-family:Consolas,"Courier New",monospace;
+    font-size:.8rem; color:var(--muted); background:#f7fafc; border:1px dashed var(--line);
+    border-radius:8px; padding:.3rem .6rem; margin:.55rem 0 .9rem; overflow-x:auto; white-space:nowrap;
+  }
+  .approx{
+    display:inline-block; font-size:.72rem; font-weight:700; color:#8a5a00;
+    background:var(--warn-bg); border:1px solid var(--warn-line);
+    border-radius:999px; padding:.02rem .55rem; vertical-align:middle; margin-inline-start:.4rem;
+  }
+  .fields{display:grid; grid-template-columns:1fr 1fr; gap:.7rem .8rem}
+  .field{display:flex; flex-direction:column; gap:.22rem}
+  .field.full{grid-column:1 / -1}
+  label{font-size:.86rem; font-weight:600; color:var(--navy)}
+  input,select{
+    width:100%; padding:.5rem .6rem; font-size:1rem; color:var(--ink);
+    border:1px solid #c4d2dc; border-radius:9px; background:#fff;
+    font-family:inherit;
+  }
+  input:focus,select:focus{outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal)}
+  input[type=number]{direction:ltr; text-align:left}
+  .result{
+    margin-top:1rem; background:var(--result-bg); border:1px solid #cfe4e3;
+    border-radius:10px; padding:.7rem .85rem;
+  }
+  .result .row{display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.14rem 0}
+  .result .row + .row{border-top:1px dashed #cfe4e3}
+  .result .k{font-size:.9rem; color:var(--muted)}
+  .result .v{font-weight:700; color:var(--navy); direction:ltr; unicode-bidi:embed; white-space:nowrap}
+  .note{font-size:.82rem; color:var(--muted); margin:.7rem 0 0}
+  .warn{
+    font-size:.84rem; background:var(--warn-bg); border:1px solid var(--warn-line);
+    border-radius:10px; padding:.55rem .8rem; margin-top:.8rem; color:#6d4a00;
+  }
+  .disclaimer{
+    margin-top:2.2rem; background:#fff; border:1px solid var(--line);
+    border-radius:var(--radius); padding:1.1rem 1.25rem; font-size:.92rem; color:var(--muted);
+  }
+  .disclaimer strong{color:var(--navy)}
+  footer{
+    text-align:center; padding:1.6rem 1rem 2.2rem; color:var(--muted); font-size:.9rem;
+    border-top:1px solid var(--line); background:#fff;
+  }
+  footer a{color:var(--teal-dark); font-weight:600}
+  @media (max-width:560px){
+    header h1{font-size:1.5rem}
+    .fields{grid-template-columns:1fr 1fr}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>حاسبات MEP بالعربي</h1>
+  <p>حسابات سريعة لمهندسي الميكانيك والكهرباء في الموقع والمكتب: تدفق هواء ومقاسات دكت، مضخات ومراوح، تيار الحمل، هبوط الجهد، وقدرة المولد والمحول. بدون تسجيل، والنتيجة تظهر فوراً مع المعادلة المستخدمة.</p>
+</header>
+
+<nav aria-label="الحاسبات">
+  <a href="#units">تحويل الوحدات</a>
+  <a href="#airflow">تدفق الهواء</a>
+  <a href="#duct-size">مقاس الدكت</a>
+  <a href="#cooling-area">قدرة تبريد تقريبية</a>
+  <a href="#pump">قدرة المضخة</a>
+  <a href="#fan">قدرة المروحة</a>
+  <a href="#current">تيار الحمل والقاطع</a>
+  <a href="#voltage-drop">هبوط الجهد والكابل</a>
+  <a href="#generator">المولد / المحول</a>
+  <a href="#power-conv">تحويل القدرة</a>
+</nav>
+
+<main>
+
+  <h2 class="section-title">حاسبات الميكانيك</h2>
+  <div class="grid">
+
+    <!-- 1. Unit conversions -->
+    <section class="card" id="units">
+      <h3>١) تحويل الوحدات</h3>
+      <div class="formula">1 CFM = 0.4719 L/s = 1.699 m³/h &nbsp;|&nbsp; 1 TR = 3.517 kW = 12,000 BTU/h</div>
+      <div class="fields">
+        <div class="field full">
+          <label for="u-type">نوع التحويل</label>
+          <select id="u-type">
+            <option value="airflow">تدفق هواء: CFM ↔ L/s ↔ m³/h</option>
+            <option value="cooling">قدرة تبريد: TR ↔ kW ↔ BTU/h</option>
+            <option value="pressure">ضغط: psi ↔ bar ↔ kPa</option>
+            <option value="temp">حرارة: °C ↔ °F</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="u-value">القيمة</label>
+          <input type="number" id="u-value" value="1000" step="any">
+        </div>
+        <div class="field">
+          <label for="u-from">من وحدة</label>
+          <select id="u-from"></select>
+        </div>
+      </div>
+      <div class="result" id="u-result" aria-live="polite"></div>
+      <p class="note">عوامل تحويل قياسية: ‏1 CFM = 0.471947 L/s، و‏1 TR = 3.51685 kW، و‏1 psi = 6.89476 kPa.</p>
+    </section>
+
+    <!-- 2. Airflow from velocity x area -->
+    <section class="card" id="airflow">
+      <h3>٢) تدفق الهواء من السرعة ومساحة الدكت</h3>
+      <div class="formula">Q = v × A &nbsp;|&nbsp; A(rect) = W × H &nbsp;|&nbsp; A(round) = π D² / 4</div>
+      <div class="fields">
+        <div class="field full">
+          <label for="a-shape">شكل الدكت</label>
+          <select id="a-shape">
+            <option value="rect">مستطيل</option>
+            <option value="round">دائري</option>
+          </select>
+        </div>
+        <div class="field" id="a-w-wrap">
+          <label for="a-w">العرض (mm)</label>
+          <input type="number" id="a-w" value="600" step="any" min="0">
+        </div>
+        <div class="field" id="a-h-wrap">
+          <label for="a-h">الارتفاع (mm)</label>
+          <input type="number" id="a-h" value="300" step="any" min="0">
+        </div>
+        <div class="field full" id="a-d-wrap" hidden>
+          <label for="a-d">القطر (mm)</label>
+          <input type="number" id="a-d" value="315" step="any" min="0">
+        </div>
+        <div class="field full">
+          <label for="a-v">سرعة الهواء (m/s)</label>
+          <input type="number" id="a-v" value="5" step="any" min="0">
+        </div>
+      </div>
+      <div class="result" id="a-result" aria-live="polite"></div>
+      <p class="note">السرعة هنا هي متوسط سرعة الهواء في مقطع الدكت، كما تُقاس عادة بجهاز قياس السرعة (Anemometer) أو أنبوب بيتوت.</p>
+    </section>
+
+    <!-- 3. Duct size from airflow + velocity -->
+    <section class="card" id="duct-size">
+      <h3>٣) مقاس الدكت من التدفق والسرعة</h3>
+      <div class="formula">A = Q / v &nbsp;|&nbsp; D = √(4A/π) &nbsp;|&nbsp; H = A / W</div>
+      <div class="fields">
+        <div class="field">
+          <label for="d-q">تدفق الهواء</label>
+          <input type="number" id="d-q" value="1000" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="d-qunit">وحدة التدفق</label>
+          <select id="d-qunit">
+            <option value="cfm">CFM</option>
+            <option value="ls">L/s</option>
+            <option value="m3h">m³/h</option>
+            <option value="m3s">m³/s</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="d-v">السرعة المستهدفة (m/s)</label>
+          <input type="number" id="d-v" value="5" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="d-w">عرض الدكت المستطيل (mm) — اختياري</label>
+          <input type="number" id="d-w" value="600" step="any" min="0">
+        </div>
+      </div>
+      <div class="result" id="d-result" aria-live="polite"></div>
+      <p class="note">اختيار السرعة المستهدفة يرجع لطبيعة النظام ومستوى الضوضاء المسموح وطريقة التصميم المعتمدة في المشروع (سرعة ثابتة، احتكاك متساوٍ، أو استرجاع ضغط ساكن).</p>
+    </section>
+
+    <!-- 4. Approx cooling capacity for an area -->
+    <section class="card" id="cooling-area">
+      <h3>٤) قدرة تبريد تقريبية لمساحة <span class="approx">تقريبي</span></h3>
+      <div class="formula">Cooling (kW) = Area (m²) × Load intensity (W/m²) / 1000</div>
+      <div class="fields">
+        <div class="field">
+          <label for="c-area">المساحة (m²)</label>
+          <input type="number" id="c-area" value="100" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="c-intensity">كثافة الحمل الحراري (W/m²)</label>
+          <input type="number" id="c-intensity" value="150" step="any" min="0">
+        </div>
+      </div>
+      <div class="result" id="c-result" aria-live="polite"></div>
+      <div class="warn">تنبيه: هذا تقدير أولي جداً للاسترشاد فقط. كثافة الحمل تختلف كثيراً حسب العزل والواجهات والزجاج وعدد الأشخاص والأجهزة والهواء النقي. لا تُستخدم هذه النتيجة لاختيار معدات؛ يلزم حساب حمل حراري كامل (مثل HAP أو ما يعادله) قبل أي اختيار.</div>
+    </section>
+
+    <!-- 5. Pump power -->
+    <section class="card" id="pump">
+      <h3>٥) قدرة المضخة</h3>
+      <div class="formula">P<sub>hyd</sub> = ρ g Q H / 1000 &nbsp;|&nbsp; P<sub>shaft</sub> = P<sub>hyd</sub> / η<sub>pump</sub></div>
+      <div class="fields">
+        <div class="field">
+          <label for="p-q">التدفق (m³/h)</label>
+          <input type="number" id="p-q" value="50" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="p-h">الرفع الكلي Head (m)</label>
+          <input type="number" id="p-h" value="30" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="p-rho">كثافة السائل (kg/m³)</label>
+          <input type="number" id="p-rho" value="1000" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="p-eff">كفاءة المضخة (%)</label>
+          <input type="number" id="p-eff" value="70" step="any" min="0" max="100">
+        </div>
+        <div class="field full">
+          <label for="p-meff">كفاءة المحرك (%) — لحساب القدرة الكهربائية الداخلة</label>
+          <input type="number" id="p-meff" value="90" step="any" min="0" max="100">
+        </div>
+      </div>
+      <div class="result" id="p-result" aria-live="polite"></div>
+      <p class="note">القدرة الهيدروليكية هي القدرة المنقولة إلى السائل، وقدرة العمود هي ما يحتاجه محرك المضخة ميكانيكياً. اختيار المحرك الفعلي يحتاج هامش أمان ومراجعة منحنى المضخة عند نقطة التشغيل.</p>
+    </section>
+
+    <!-- 6. Fan power -->
+    <section class="card" id="fan">
+      <h3>٦) قدرة المروحة</h3>
+      <div class="formula">P (kW) = Q (m³/s) × ΔP (Pa) / (1000 × η)</div>
+      <div class="fields">
+        <div class="field">
+          <label for="f-q">تدفق الهواء (m³/h)</label>
+          <input type="number" id="f-q" value="10000" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="f-dp">الضغط الكلي للمروحة (Pa)</label>
+          <input type="number" id="f-dp" value="750" step="any" min="0">
+        </div>
+        <div class="field full">
+          <label for="f-eff">الكفاءة الكلية للمروحة (%)</label>
+          <input type="number" id="f-eff" value="65" step="any" min="0" max="100">
+        </div>
+      </div>
+      <div class="result" id="f-result" aria-live="polite"></div>
+      <p class="note">استخدم الضغط الكلي (Total Pressure) مع الكفاءة الكلية، أو الضغط الساكن مع الكفاءة الساكنة — لا تخلط بينهما. قدرة المحرك الكهربائية أعلى من قدرة العمود بمقدار خسائر المحرك والسير أو محرك التردد إن وجد.</p>
+    </section>
+
+  </div>
+
+  <h2 class="section-title">حاسبات الكهرباء</h2>
+  <div class="grid">
+
+    <!-- 7. Load current + breaker guidance -->
+    <section class="card" id="current">
+      <h3>٧) تيار الحمل واختيار القاطع <span class="approx">تقريبي</span></h3>
+      <div class="formula">3φ: I = P / (√3 × V × pf) &nbsp;|&nbsp; 1φ: I = P / (V × pf)</div>
+      <div class="fields">
+        <div class="field">
+          <label for="i-phase">النظام</label>
+          <select id="i-phase">
+            <option value="3">ثلاثي الطور (3φ)</option>
+            <option value="1">أحادي الطور (1φ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="i-ptype">نوع القدرة المدخلة</label>
+          <select id="i-ptype">
+            <option value="kw">kW (قدرة فعالة)</option>
+            <option value="kva">kVA (قدرة ظاهرية)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="i-p">القدرة</label>
+          <input type="number" id="i-p" value="50" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="i-v">الجهد (V)</label>
+          <input type="number" id="i-v" value="400" step="any" min="0">
+        </div>
+        <div class="field full">
+          <label for="i-pf">معامل القدرة pf (عند الإدخال بـ kW)</label>
+          <input type="number" id="i-pf" value="0.85" step="any" min="0" max="1">
+        </div>
+      </div>
+      <div class="result" id="i-result" aria-live="polite"></div>
+      <div class="warn">تنبيه: مقاس القاطع المقترح قاعدة إرشادية فقط (125% من تيار الحمل ثم أقرب مقاس قياسي أعلى). الاختيار النهائي يجب أن يتوافق مع سعة الكابل الحرارية، وتيار القصر، ونوع الحمل (محركات، أحمال مستمرة)، ومتطلبات الكود المعتمد في المشروع (SBC / NEC / IEC).</div>
+      <p class="note">في النظام ثلاثي الطور الجهد المدخل هو جهد الخط (Line-to-Line) مثل 380 أو 400 فولت، وفي أحادي الطور جهد الطور مع المحايد مثل 220 أو 230 فولت.</p>
+    </section>
+
+    <!-- 8. Voltage drop + required cable section -->
+    <section class="card" id="voltage-drop">
+      <h3>٨) هبوط الجهد ومقطع الكابل المطلوب <span class="approx">تقريبي</span></h3>
+      <div class="formula">3φ: ΔV = √3 × I × L × ρ × cosφ / A &nbsp;|&nbsp; 1φ: ΔV = 2 × I × L × ρ × cosφ / A</div>
+      <div class="fields">
+        <div class="field">
+          <label for="v-phase">النظام</label>
+          <select id="v-phase">
+            <option value="3">ثلاثي الطور (3φ)</option>
+            <option value="1">أحادي الطور (1φ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="v-material">مادة الموصل</label>
+          <select id="v-material">
+            <option value="cu">نحاس (ρ = 0.0175)</option>
+            <option value="al">ألمنيوم (ρ = 0.0282)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="v-i">تيار الحمل (A)</label>
+          <input type="number" id="v-i" value="100" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="v-l">طول المسار باتجاه واحد (m)</label>
+          <input type="number" id="v-l" value="80" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="v-a">مقطع الكابل الحالي (mm²)</label>
+          <input type="number" id="v-a" value="35" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="v-volt">جهد النظام (V)</label>
+          <input type="number" id="v-volt" value="400" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="v-pf">معامل القدرة cosφ</label>
+          <input type="number" id="v-pf" value="0.85" step="any" min="0" max="1">
+        </div>
+        <div class="field">
+          <label for="v-allowed">هبوط الجهد المسموح (%)</label>
+          <input type="number" id="v-allowed" value="3" step="any" min="0">
+        </div>
+      </div>
+      <div class="result" id="v-result" aria-live="polite"></div>
+      <div class="warn">تنبيه مهم: هذه الحاسبة تعطي المقطع المطلوب من ناحية هبوط الجهد فقط، وبمقاومة الموصل عند 20°م تقريباً ودون احتساب المفاعلة (Reactance). المقطع النهائي يجب أن يحقق أيضاً السعة الحرارية للكابل حسب طريقة التمديد ودرجة الحرارة والتجميع، ويُتحقق منه من جداول الكود المحلي المعتمد (SBC / NEC / IEC) وبيانات المصنّع. اختر دائماً أقرب مقاس قياسي أعلى من القيمة المحسوبة، لا أقل منها.</div>
+    </section>
+
+    <!-- 9. Generator / transformer sizing -->
+    <section class="card" id="generator">
+      <h3>٩) قدرة المولد / المحول التقريبية <span class="approx">تقريبي</span></h3>
+      <div class="formula">kVA = (Total kW × Demand factor / pf) × (1 + Margin)</div>
+      <div class="fields">
+        <div class="field">
+          <label for="g-kw">مجموع الأحمال الموصلة (kW)</label>
+          <input type="number" id="g-kw" value="500" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="g-demand">معامل الطلب (0 إلى 1)</label>
+          <input type="number" id="g-demand" value="0.8" step="any" min="0" max="1">
+        </div>
+        <div class="field">
+          <label for="g-pf">معامل القدرة pf</label>
+          <input type="number" id="g-pf" value="0.85" step="any" min="0" max="1">
+        </div>
+        <div class="field">
+          <label for="g-margin">هامش توسع مستقبلي (%)</label>
+          <input type="number" id="g-margin" value="15" step="any" min="0">
+        </div>
+      </div>
+      <div class="result" id="g-result" aria-live="polite"></div>
+      <div class="warn">تنبيه: تقدير أولي للاسترشاد فقط. اختيار المولد تحديداً يتأثر بتيار بدء المحركات، والأحمال غير الخطية والتوافقيات، وخطوات التحميل، والارتفاع عن سطح البحر ودرجة الحرارة. يلزم دراسة أحمال كاملة ومراجعة بيانات المصنّع قبل الاعتماد.</div>
+    </section>
+
+    <!-- 10. Power conversions -->
+    <section class="card" id="power-conv">
+      <h3>١٠) تحويل القدرة: kW ↔ kVA ↔ HP</h3>
+      <div class="formula">kVA = kW / pf &nbsp;|&nbsp; 1 HP = 0.7457 kW</div>
+      <div class="fields">
+        <div class="field">
+          <label for="pc-value">القيمة</label>
+          <input type="number" id="pc-value" value="100" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="pc-from">من وحدة</label>
+          <select id="pc-from">
+            <option value="kw">kW</option>
+            <option value="kva">kVA</option>
+            <option value="hp">HP (حصان)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="pc-pf">معامل القدرة pf (للتحويل بين kW و kVA)</label>
+          <input type="number" id="pc-pf" value="0.85" step="any" min="0" max="1">
+        </div>
+      </div>
+      <div class="result" id="pc-result" aria-live="polite"></div>
+      <p class="note">الحصان هنا هو الحصان الميكانيكي (Mechanical HP = 745.7 W) المستخدم عادة في قدرات المحركات والمضخات.</p>
+    </section>
+
+  </div>
+
+  <div class="disclaimer">
+    <strong>إخلاء مسؤولية:</strong> هذه الأداة للاسترشاد والحسابات السريعة الأولية فقط، ولا تغني عن حسابات التصميم التفصيلية ولا عن متطلبات الكود المعتمد في المشروع (SBC / NEC / IEC وغيرها) ولا عن جداول وبيانات المصنّعين. النتائج المعلَّمة بـ «تقريبي» تقديرية بطبيعتها. تحقق دائماً من النتيجة قبل اعتمادها في تصميم أو تنفيذ أو شراء معدات.
+  </div>
+
+</main>
+
+<footer>
+  <p>للمهندسين المهتمين باختبارات وتشغيل وتسليم أنظمة MEP: <a href="https://aburaidah.gumroad.com/l/mep-commissioning-handover-toolkit" rel="noopener">حقيبة أدوات الاختبار والتشغيل والتسليم (MEP Commissioning &amp; Handover Toolkit)</a></p>
+  <p>حاسبات MEP بالعربي — أداة مجانية للاسترشاد السريع.</p>
+</footer>
+
+<script>
+"use strict";
+/* ===== Pure calculation functions (testable outside the browser) ===== */
+var Calc = (function () {
+  var CFM_TO_LS = 0.47194745;      // 1 ft3/min in L/s
+  var CFM_TO_M3H = 1.6990108;      // 1 ft3/min in m3/h
+  var TR_TO_KW = 3.5168528;        // 1 ton of refrigeration in kW
+  var TR_TO_BTUH = 12000;          // 1 TR in BTU/h
+  var PSI_TO_KPA = 6.8947573;
+  var PSI_TO_BAR = 0.06894757;
+  var HP_TO_KW = 0.7456999;        // mechanical horsepower
+  var RHO_CU = 0.0175;             // ohm.mm2/m at ~20C
+  var RHO_AL = 0.0282;             // ohm.mm2/m at ~20C
+  var BREAKER_SIZES = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600];
+  var TRANSFORMER_SIZES = [50,100,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150];
+
+  function nextStandard(sizes, value) {
+    for (var i = 0; i < sizes.length; i++) {
+      if (sizes[i] >= value) return sizes[i];
+    }
+    return null; // above largest listed size
+  }
+
+  return {
+    constants: {
+      CFM_TO_LS: CFM_TO_LS, CFM_TO_M3H: CFM_TO_M3H, TR_TO_KW: TR_TO_KW,
+      TR_TO_BTUH: TR_TO_BTUH, PSI_TO_KPA: PSI_TO_KPA, PSI_TO_BAR: PSI_TO_BAR,
+      HP_TO_KW: HP_TO_KW, RHO_CU: RHO_CU, RHO_AL: RHO_AL
+    },
+
+    /* 1. Unit conversions. Returns object of all units in the group. */
+    convertUnits: function (type, value, from) {
+      var base; // airflow: CFM | cooling: TR | pressure: psi | temp: degC
+      if (type === "airflow") {
+        if (from === "cfm") base = value;
+        else if (from === "ls") base = value / CFM_TO_LS;
+        else if (from === "m3h") base = value / CFM_TO_M3H;
+        else return null;
+        return { cfm: base, ls: base * CFM_TO_LS, m3h: base * CFM_TO_M3H, m3s: base * CFM_TO_M3H / 3600 };
+      }
+      if (type === "cooling") {
+        if (from === "tr") base = value;
+        else if (from === "kw") base = value / TR_TO_KW;
+        else if (from === "btuh") base = value / TR_TO_BTUH;
+        else return null;
+        return { tr: base, kw: base * TR_TO_KW, btuh: base * TR_TO_BTUH };
+      }
+      if (type === "pressure") {
+        if (from === "psi") base = value;
+        else if (from === "bar") base = value / PSI_TO_BAR;
+        else if (from === "kpa") base = value / PSI_TO_KPA;
+        else return null;
+        return { psi: base, bar: base * PSI_TO_BAR, kpa: base * PSI_TO_KPA };
+      }
+      if (type === "temp") {
+        var c = (from === "f") ? (value - 32) * 5 / 9 : value;
+        return { c: c, f: c * 9 / 5 + 32 };
+      }
+      return null;
+    },
+
+    /* 2. Airflow from velocity x duct area. dims in mm, v in m/s. */
+    airflowFromVelocity: function (shape, wMm, hMm, dMm, vMs) {
+      var area;
+      if (shape === "round") area = Math.PI * Math.pow(dMm / 1000, 2) / 4;
+      else area = (wMm / 1000) * (hMm / 1000);
+      var m3s = vMs * area;
+      return {
+        areaM2: area, m3s: m3s, m3h: m3s * 3600,
+        ls: m3s * 1000, cfm: m3s * 3600 / CFM_TO_M3H
+      };
+    },
+
+    /* 3. Duct size from airflow + target velocity. qUnit: cfm|ls|m3h|m3s; wMm optional. */
+    ductSize: function (q, qUnit, vMs, wMm) {
+      var m3s;
+      if (qUnit === "cfm") m3s = q * CFM_TO_M3H / 3600;
+      else if (qUnit === "ls") m3s = q / 1000;
+      else if (qUnit === "m3h") m3s = q / 3600;
+      else m3s = q;
+      var area = m3s / vMs;
+      var out = {
+        m3s: m3s, areaM2: area,
+        roundDiameterMm: Math.sqrt(4 * area / Math.PI) * 1000,
+        rectHeightMm: null
+      };
+      if (wMm > 0) out.rectHeightMm = area / (wMm / 1000) * 1000;
+      return out;
+    },
+
+    /* 4. Approx cooling capacity from area x load intensity. */
+    coolingForArea: function (areaM2, wPerM2) {
+      var kw = areaM2 * wPerM2 / 1000;
+      return { kw: kw, tr: kw / TR_TO_KW, btuh: kw / TR_TO_KW * TR_TO_BTUH };
+    },
+
+    /* 5. Pump power. qM3h, headM, rho kg/m3, efficiencies as fractions. */
+    pumpPower: function (qM3h, headM, rho, pumpEff, motorEff) {
+      var qM3s = qM3h / 3600;
+      var hydKw = rho * 9.81 * qM3s * headM / 1000;
+      var shaftKw = hydKw / pumpEff;
+      return {
+        hydraulicKw: hydKw, shaftKw: shaftKw,
+        shaftHp: shaftKw / HP_TO_KW,
+        electricalKw: shaftKw / motorEff
+      };
+    },
+
+    /* 6. Fan power. qM3h, deltaP Pa, efficiency as fraction. */
+    fanPower: function (qM3h, deltaPPa, eff) {
+      var kw = (qM3h / 3600) * deltaPPa / (1000 * eff);
+      return { kw: kw, hp: kw / HP_TO_KW };
+    },
+
+    /* 7. Load current. phase 1|3, pType kw|kva, volts (LL for 3ph), pf. */
+    loadCurrent: function (phase, pType, power, volts, pf) {
+      var amps;
+      if (phase === 3) {
+        amps = (pType === "kva")
+          ? power * 1000 / (Math.sqrt(3) * volts)
+          : power * 1000 / (Math.sqrt(3) * volts * pf);
+      } else {
+        amps = (pType === "kva")
+          ? power * 1000 / volts
+          : power * 1000 / (volts * pf);
+      }
+      var design = amps * 1.25;
+      return {
+        amps: amps,
+        designAmps125: design,
+        suggestedBreakerA: nextStandard(BREAKER_SIZES, design)
+      };
+    },
+
+    /* 8. Voltage drop + required section for an allowed drop.
+       material cu|al, lengthM one-way, areaMm2, volts, pf, allowedPct. */
+    voltageDrop: function (phase, material, amps, lengthM, areaMm2, volts, pf, allowedPct) {
+      var rho = (material === "al") ? RHO_AL : RHO_CU;
+      var k = (phase === 3) ? Math.sqrt(3) : 2;
+      var dropV = k * amps * lengthM * rho * pf / areaMm2;
+      var allowedV = volts * allowedPct / 100;
+      var requiredMm2 = k * amps * lengthM * rho * pf / allowedV;
+      return {
+        dropV: dropV,
+        dropPct: dropV / volts * 100,
+        requiredMm2ForAllowed: requiredMm2
+      };
+    },
+
+    /* 9. Generator / transformer approx sizing. */
+    generatorSize: function (totalKw, demandFactor, pf, marginPct) {
+      var demandKw = totalKw * demandFactor;
+      var kva = demandKw / pf;
+      var withMargin = kva * (1 + marginPct / 100);
+      return {
+        demandKw: demandKw, kva: kva, kvaWithMargin: withMargin,
+        suggestedStandardKva: nextStandard(TRANSFORMER_SIZES, withMargin)
+      };
+    },
+
+    /* 10. Power conversions kW / kVA / HP. */
+    powerConvert: function (value, from, pf) {
+      var kw;
+      if (from === "kw") kw = value;
+      else if (from === "kva") kw = value * pf;
+      else if (from === "hp") kw = value * HP_TO_KW;
+      else return null;
+      return { kw: kw, kva: kw / pf, hp: kw / HP_TO_KW };
+    }
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) { module.exports = Calc; }
+
+/* ===== Browser wiring (skipped when tested under Node) ===== */
+if (typeof document !== "undefined") {
+  function $(id) { return document.getElementById(id); }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+  function fmt(x, digits) {
+    if (!isFinite(x)) return "—";
+    var d = (digits === undefined) ? 2 : digits;
+    return x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function rows(el, pairs) {
+    el.innerHTML = pairs.map(function (p) {
+      return '<div class="row"><span class="k">' + p[0] + '</span><span class="v">' + p[1] + '</span></div>';
+    }).join("");
+  }
+  function valid() {
+    for (var i = 0; i < arguments.length; i++) {
+      if (!isFinite(arguments[i]) || arguments[i] <= 0) return false;
+    }
+    return true;
+  }
+  function on(ids, fn) {
+    ids.forEach(function (id) {
+      $(id).addEventListener("input", fn);
+      $(id).addEventListener("change", fn);
+    });
+    fn();
+  }
+
+  /* 1. Unit conversions */
+  var UNIT_OPTIONS = {
+    airflow:  [["cfm", "CFM"], ["ls", "L/s"], ["m3h", "m³/h"]],
+    cooling:  [["tr", "TR (طن تبريد)"], ["kw", "kW"], ["btuh", "BTU/h"]],
+    pressure: [["psi", "psi"], ["bar", "bar"], ["kpa", "kPa"]],
+    temp:     [["c", "°C"], ["f", "°F"]]
+  };
+  var UNIT_LABELS = {
+    cfm: "CFM", ls: "L/s", m3h: "m³/h", m3s: "m³/s",
+    tr: "TR", kw: "kW", btuh: "BTU/h",
+    psi: "psi", bar: "bar", kpa: "kPa", c: "°C", f: "°F"
+  };
+  function fillUnitFrom() {
+    var type = $("u-type").value;
+    $("u-from").innerHTML = UNIT_OPTIONS[type].map(function (o) {
+      return '<option value="' + o[0] + '">' + o[1] + '</option>';
+    }).join("");
+  }
+  function calcUnits() {
+    var type = $("u-type").value, from = $("u-from").value, value = num("u-value");
+    if (!isFinite(value)) { rows($("u-result"), [["النتيجة", "أدخل قيمة صحيحة"]]); return; }
+    var r = Calc.convertUnits(type, value, from);
+    var pairs = Object.keys(r).map(function (k) {
+      var digits = (k === "btuh" || k === "m3h") ? 0 : (Math.abs(r[k]) < 1 ? 4 : 2);
+      return [UNIT_LABELS[k], fmt(r[k], digits) + " " + UNIT_LABELS[k]];
+    });
+    rows($("u-result"), pairs);
+  }
+  $("u-type").addEventListener("change", function () { fillUnitFrom(); calcUnits(); });
+  fillUnitFrom();
+  on(["u-value", "u-from"], calcUnits);
+
+  /* 2. Airflow */
+  function calcAirflow() {
+    var shape = $("a-shape").value;
+    $("a-w-wrap").hidden = shape !== "rect";
+    $("a-h-wrap").hidden = shape !== "rect";
+    $("a-d-wrap").hidden = shape !== "round";
+    var w = num("a-w"), h = num("a-h"), d = num("a-d"), v = num("a-v");
+    if (!valid(v) || (shape === "rect" ? !valid(w, h) : !valid(d))) {
+      rows($("a-result"), [["النتيجة", "أدخل قيماً موجبة"]]); return;
+    }
+    var r = Calc.airflowFromVelocity(shape, w, h, d, v);
+    rows($("a-result"), [
+      ["مساحة مقطع الدكت", fmt(r.areaM2, 4) + " m²"],
+      ["تدفق الهواء", fmt(r.m3h, 0) + " m³/h"],
+      ["تدفق الهواء", fmt(r.ls, 1) + " L/s"],
+      ["تدفق الهواء", fmt(r.cfm, 0) + " CFM"]
+    ]);
+  }
+  on(["a-shape", "a-w", "a-h", "a-d", "a-v"], calcAirflow);
+
+  /* 3. Duct size */
+  function calcDuctSize() {
+    var q = num("d-q"), unit = $("d-qunit").value, v = num("d-v"), w = num("d-w");
+    if (!valid(q, v)) { rows($("d-result"), [["النتيجة", "أدخل قيماً موجبة"]]); return; }
+    var r = Calc.ductSize(q, unit, v, isFinite(w) ? w : 0);
+    var pairs = [
+      ["مساحة المقطع المطلوبة", fmt(r.areaM2, 4) + " m²"],
+      ["قطر الدكت الدائري المكافئ", fmt(r.roundDiameterMm, 0) + " mm"]
+    ];
+    if (r.rectHeightMm !== null) {
+      pairs.push(["ارتفاع الدكت المستطيل عند عرض " + fmt(w, 0) + " mm", fmt(r.rectHeightMm, 0) + " mm"]);
+    }
+    rows($("d-result"), pairs);
+  }
+  on(["d-q", "d-qunit", "d-v", "d-w"], calcDuctSize);
+
+  /* 4. Cooling for area */
+  function calcCooling() {
+    var area = num("c-area"), intensity = num("c-intensity");
+    if (!valid(area, intensity)) { rows($("c-result"), [["النتيجة", "أدخل قيماً موجبة"]]); return; }
+    var r = Calc.coolingForArea(area, intensity);
+    rows($("c-result"), [
+      ["قدرة التبريد التقريبية", fmt(r.kw, 1) + " kW"],
+      ["قدرة التبريد التقريبية", fmt(r.tr, 2) + " TR"],
+      ["قدرة التبريد التقريبية", fmt(r.btuh, 0) + " BTU/h"],
+      ["المساحة لكل طن تبريد", fmt(area / r.tr, 1) + " m²/TR"]
+    ]);
+  }
+  on(["c-area", "c-intensity"], calcCooling);
+
+  /* 5. Pump */
+  function calcPump() {
+    var q = num("p-q"), h = num("p-h"), rho = num("p-rho"),
+        eff = num("p-eff") / 100, meff = num("p-meff") / 100;
+    if (!valid(q, h, rho, eff, meff) || eff > 1 || meff > 1) {
+      rows($("p-result"), [["النتيجة", "أدخل قيماً صحيحة (الكفاءة بين 1 و 100%)"]]); return;
+    }
+    var r = Calc.pumpPower(q, h, rho, eff, meff);
+    rows($("p-result"), [
+      ["القدرة الهيدروليكية", fmt(r.hydraulicKw, 2) + " kW"],
+      ["قدرة العمود المطلوبة", fmt(r.shaftKw, 2) + " kW"],
+      ["قدرة العمود المطلوبة", fmt(r.shaftHp, 2) + " HP"],
+      ["القدرة الكهربائية الداخلة للمحرك", fmt(r.electricalKw, 2) + " kW"]
+    ]);
+  }
+  on(["p-q", "p-h", "p-rho", "p-eff", "p-meff"], calcPump);
+
+  /* 6. Fan */
+  function calcFan() {
+    var q = num("f-q"), dp = num("f-dp"), eff = num("f-eff") / 100;
+    if (!valid(q, dp, eff) || eff > 1) {
+      rows($("f-result"), [["النتيجة", "أدخل قيماً صحيحة (الكفاءة بين 1 و 100%)"]]); return;
+    }
+    var r = Calc.fanPower(q, dp, eff);
+    rows($("f-result"), [
+      ["قدرة عمود المروحة", fmt(r.kw, 2) + " kW"],
+      ["قدرة عمود المروحة", fmt(r.hp, 2) + " HP"]
+    ]);
+  }
+  on(["f-q", "f-dp", "f-eff"], calcFan);
+
+  /* 7. Load current */
+  function calcCurrent() {
+    var phase = parseInt($("i-phase").value, 10), pType = $("i-ptype").value,
+        p = num("i-p"), v = num("i-v"), pf = num("i-pf");
+    if (!valid(p, v) || (pType === "kw" && (!valid(pf) || pf > 1))) {
+      rows($("i-result"), [["النتيجة", "أدخل قيماً صحيحة (معامل القدرة بين 0 و 1)"]]); return;
+    }
+    var r = Calc.loadCurrent(phase, pType, p, v, pf);
+    rows($("i-result"), [
+      ["تيار الحمل", fmt(r.amps, 1) + " A"],
+      ["125% من تيار الحمل (إرشادي)", fmt(r.designAmps125, 1) + " A"],
+      ["أقرب مقاس قاطع قياسي أعلى (تقريبي)", r.suggestedBreakerA ? fmt(r.suggestedBreakerA, 0) + " A" : "أكبر من 1600 A — يلزم دراسة خاصة"]
+    ]);
+  }
+  on(["i-phase", "i-ptype", "i-p", "i-v", "i-pf"], calcCurrent);
+
+  /* 8. Voltage drop */
+  function calcVoltageDrop() {
+    var phase = parseInt($("v-phase").value, 10), material = $("v-material").value,
+        amps = num("v-i"), len = num("v-l"), area = num("v-a"),
+        volts = num("v-volt"), pf = num("v-pf"), allowed = num("v-allowed");
+    if (!valid(amps, len, area, volts, pf, allowed) || pf > 1) {
+      rows($("v-result"), [["النتيجة", "أدخل قيماً صحيحة (معامل القدرة بين 0 و 1)"]]); return;
+    }
+    var r = Calc.voltageDrop(phase, material, amps, len, area, volts, pf, allowed);
+    rows($("v-result"), [
+      ["هبوط الجهد عند المقطع الحالي", fmt(r.dropV, 2) + " V"],
+      ["هبوط الجهد كنسبة من جهد النظام", fmt(r.dropPct, 2) + " %"],
+      ["المقطع المطلوب لهبوط مسموح " + fmt(allowed, 1) + "% (تقريبي)", fmt(r.requiredMm2ForAllowed, 1) + " mm²"]
+    ]);
+  }
+  on(["v-phase", "v-material", "v-i", "v-l", "v-a", "v-volt", "v-pf", "v-allowed"], calcVoltageDrop);
+
+  /* 9. Generator / transformer */
+  function calcGenerator() {
+    var kw = num("g-kw"), demand = num("g-demand"), pf = num("g-pf"), margin = num("g-margin");
+    if (!valid(kw, demand, pf) || demand > 1 || pf > 1 || !isFinite(margin) || margin < 0) {
+      rows($("g-result"), [["النتيجة", "أدخل قيماً صحيحة (معامل الطلب والقدرة بين 0 و 1)"]]); return;
+    }
+    var r = Calc.generatorSize(kw, demand, pf, margin);
+    rows($("g-result"), [
+      ["الحمل بعد معامل الطلب", fmt(r.demandKw, 1) + " kW"],
+      ["القدرة الظاهرية المطلوبة", fmt(r.kva, 1) + " kVA"],
+      ["مع هامش التوسع (تقريبي)", fmt(r.kvaWithMargin, 1) + " kVA"],
+      ["أقرب مقاس قياسي أعلى للمحولات (تقريبي)", r.suggestedStandardKva ? fmt(r.suggestedStandardKva, 0) + " kVA" : "أكبر من 3150 kVA — يلزم دراسة خاصة"]
+    ]);
+  }
+  on(["g-kw", "g-demand", "g-pf", "g-margin"], calcGenerator);
+
+  /* 10. Power conversions */
+  function calcPowerConv() {
+    var value = num("pc-value"), from = $("pc-from").value, pf = num("pc-pf");
+    if (!valid(value, pf) || pf > 1) {
+      rows($("pc-result"), [["النتيجة", "أدخل قيماً صحيحة (معامل القدرة بين 0 و 1)"]]); return;
+    }
+    var r = Calc.powerConvert(value, from, pf);
+    rows($("pc-result"), [
+      ["القدرة الفعالة", fmt(r.kw, 2) + " kW"],
+      ["القدرة الظاهرية", fmt(r.kva, 2) + " kVA"],
+      ["الحصان الميكانيكي", fmt(r.hp, 2) + " HP"]
+    ]);
+  }
+  on(["pc-value", "pc-from", "pc-pf"], calcPowerConv);
+}
+</script>
+</body>
+</html>
